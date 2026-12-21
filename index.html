@@ -158,6 +158,18 @@
       z-index: 20;
     }
 
+    /* Live shuffle riffle/swap animation */
+    @keyframes deckShuffleSwap {
+      0%   { transform: translateY(0) rotate(0deg) scale(1); }
+      25%  { transform: translateY(-18px) translateX(-14px) rotate(-9deg) scale(1.05); }
+      50%  { transform: translateY(8px) translateX(16px) rotate(10deg) scale(0.96); }
+      75%  { transform: translateY(-10px) translateX(-6px) rotate(-5deg) scale(1.03); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+    .deck-card.is-shuffling {
+      animation: deckShuffleSwap 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
     /* Subtle marquee bounce */
     @keyframes floatBadge {
       0%, 100% { transform: translateY(0px) rotate(-2deg); }
@@ -365,6 +377,11 @@
           <span id="drawBtnLabel">กดค้าง / ENTER เพื่อสุ่ม</span>
         </button>
 
+        <button id="shuffleDeckBtn" type="button" class="neo-btn bg-[#00E5FF] hover:bg-[#00C8E0] text-[#111] px-5 py-4 text-base sm:text-lg font-black flex items-center gap-2 cursor-pointer" title="สับลำดับการ์ดในกองจริงให้เห็นต่อหน้า">
+          <span>🔀</span>
+          <span>สับกองการ์ด</span>
+        </button>
+
         <button id="rerollBtn" type="button" disabled class="neo-btn bg-[#FFE600] hover:bg-[#FFD000] text-[#111] px-5 py-4 text-base sm:text-lg font-black flex items-center gap-2 cursor-pointer">
           <span>🔁</span>
           <span>Re-roll / จับใหม่</span>
@@ -564,6 +581,7 @@
     let isHolding = false;
     let isSpinning = false;
     let isCoasting = false;
+    let isShufflingDeck = false;
     let activeIndex = 0;
     let spinRafId = null;
     let lastTickTime = 0;
@@ -975,8 +993,12 @@
 
       const drawBtn = document.getElementById('drawHoldBtn');
       drawBtn.disabled = state.pool.length === 0 && !isSpinning && !isCoasting;
-      document.getElementById('rerollBtn').disabled = !state.lastDraw || isSpinning || isCoasting;
-      document.getElementById('undoLastBtn').disabled = state.history.length === 0;
+      const shuffleBtn = document.getElementById('shuffleDeckBtn');
+      if (shuffleBtn) {
+        shuffleBtn.disabled = state.pool.length < 2 || isSpinning || isCoasting || isHolding || isShufflingDeck;
+      }
+      document.getElementById('rerollBtn').disabled = !state.lastDraw || isSpinning || isCoasting || isShufflingDeck;
+      document.getElementById('undoLastBtn').disabled = state.history.length === 0 || isSpinning || isCoasting || isShufflingDeck;
 
       syncFrontCardToIndex(activeIndex);
       updateAudioUI();
@@ -1022,7 +1044,7 @@
     }
 
     function startHoldSpin() {
-      if (isCoasting || state.pool.length === 0) return;
+      if (isCoasting || isShufflingDeck || state.pool.length === 0) return;
       AudioEngine.init();
       isHolding = true;
       isSpinning = true;
@@ -1150,7 +1172,7 @@
     }
 
     function rerollLastDraw() {
-      if (!state.lastDraw || isSpinning || isCoasting) return;
+      if (!state.lastDraw || isSpinning || isCoasting || isShufflingDeck) return;
       const { giftOwner, previousPicker, index } = state.lastDraw;
 
       if (state.history.length > 0 && state.history[0].giftOwner === giftOwner) {
@@ -1312,6 +1334,62 @@
     });
 
     document.getElementById('rerollBtn').addEventListener('click', rerollLastDraw);
+
+    /**
+     * Real Fisher-Yates shuffle with live card-swap animation
+     * so spectators can clearly see cards changing positions (especially with 3-4 left).
+     */
+    function shuffleDeckWithAnimation() {
+      if (isSpinning || isCoasting || isHolding || isShufflingDeck || state.pool.length < 2) return;
+      AudioEngine.init();
+      isShufflingDeck = true;
+      document.getElementById('revealFlipCard').classList.remove('is-flipped');
+      setStatus('🔀', 'กำลังสับกองการ์ดต่อหน้าผู้ชม...');
+      renderAll();
+
+      const rounds = state.pool.length <= 4 ? 5 : 4;
+      let currentRound = 0;
+
+      const doShufflePass = () => {
+        // Fisher-Yates shuffle on actual pool array
+        for (let i = state.pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [state.pool[i], state.pool[j]] = [state.pool[j], state.pool[i]];
+        }
+        activeIndex = Math.floor(Math.random() * state.pool.length);
+        AudioEngine.playClickTick();
+        renderAll();
+
+        // Trigger swap animation on each visible deck card
+        const cards = document.querySelectorAll('#deckContainer .deck-card');
+        cards.forEach((card, idx) => {
+          card.classList.remove('is-shuffling');
+          void card.offsetWidth;
+          card.style.animationDelay = `${(idx % 3) * 45}ms`;
+          card.classList.add('is-shuffling');
+        });
+
+        currentRound++;
+        if (currentRound < rounds) {
+          setTimeout(doShufflePass, 260);
+        } else {
+          setTimeout(() => {
+            document.querySelectorAll('#deckContainer .deck-card').forEach((card) => {
+              card.classList.remove('is-shuffling');
+              card.style.animationDelay = '';
+            });
+            isShufflingDeck = false;
+            saveState();
+            renderAll();
+            setStatus('✨', `สับกองการ์ดเรียบร้อยแล้ว! (เหลือ ${state.pool.length} ใบ) พร้อมกด ENTER`);
+          }, 360);
+        }
+      };
+
+      doShufflePass();
+    }
+
+    document.getElementById('shuffleDeckBtn').addEventListener('click', shuffleDeckWithAnimation);
     document.getElementById('randomFirstPickerBtn').addEventListener('click', pickRandomFirstFromSheet);
     document.getElementById('clearPickerBtn').addEventListener('click', () => {
       document.getElementById('pickerSelect').value = '';
