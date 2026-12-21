@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>จับฉลากแลกของขวัญ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@500;700;800;900&family=Prompt:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* Font stack prioritizing Google Sans with Thai fallbacks */
+    :root {
+      --font-display: 'Google Sans', 'Noto Sans Thai', 'Prompt', system-ui, -apple-system, sans-serif;
+      --border-thick: 4px solid #111111;
+      --shadow-hard: 6px 6px 0px #111111;
+      --shadow-hard-lg: 10px 10px 0px #111111;
+      --shadow-hard-sm: 3px 3px 0px #111111;
+    }
+
+    * {
+      font-family: var(--font-display);
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #FFF7D6;
+      background-image:
+        radial-gradient(#111111 1.25px, transparent 1.25px),
+        radial-gradient(#FF3B8D 1px, #FFF7D6 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #111111;
+      overflow-x: hidden;
+    }
+
+    .neo-box {
+      border: var(--border-thick);
+      box-shadow: var(--shadow-hard);
+      border-radius: 16px;
+    }
+
+    .neo-box-lg {
+      border: var(--border-thick);
+      box-shadow: var(--shadow-hard-lg);
+      border-radius: 22px;
+    }
+
+    .neo-btn {
+      border: var(--border-thick);
+      box-shadow: var(--shadow-hard);
+      border-radius: 16px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .neo-btn:active:not(:disabled),
+    .neo-btn.is-pressed {
+      transform: translate(5px, 5px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+
+    .neo-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: 2px 2px 0px #111111;
+    }
+
+    .neo-pill {
+      border: 3px solid #111111;
+      box-shadow: var(--shadow-hard-sm);
+      border-radius: 999px;
+    }
+
+    /* Responsive portrait & landscape safeguards */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .flip-scene {
+        height: 13.5rem !important;
+      }
+      .neo-box-lg {
+        padding: 0.85rem !important;
+      }
+    }
+
+    /* Twinkling string lights (ไฟประดับวิบวับ) */
+    .bulb {
+      width: 18px;
+      height: 24px;
+      border: 2.5px solid #111111;
+      border-radius: 50% 50% 45% 45%;
+      position: relative;
+      animation: bulbTwinkle 1.4s infinite alternate ease-in-out;
+    }
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 6px;
+      background: #111111;
+      border-radius: 2px;
+    }
+    @keyframes bulbTwinkle {
+      0% { filter: brightness(0.65); transform: translateY(0px) scale(0.95); }
+      100% { filter: brightness(1.45) drop-shadow(0 0 8px currentColor); transform: translateY(2px) scale(1.06); }
+    }
+
+    /* Bunting flags (ธงริ้ว) */
+    .bunting-flag {
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top: 4px solid #111111;
+      animation: flagWave 2.2s ease-in-out infinite alternate;
+      transform-origin: top center;
+    }
+    @keyframes flagWave {
+      0% { transform: rotate(-2.5deg); }
+      100% { transform: rotate(2.5deg); }
+    }
+
+    /* 3D Flip Card */
+    .flip-scene {
+      perspective: 1200px;
+    }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: var(--border-thick);
+      border-radius: 20px;
+      box-shadow: var(--shadow-hard-lg);
+    }
+    .flip-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Deck card spotlight */
+    .deck-card {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .deck-card.is-active {
+      transform: translateY(-14px) scale(1.08) rotate(-1.5deg);
+      box-shadow: 0 0 0 5px #FFE600, 10px 10px 0px #111111;
+      z-index: 20;
+    }
+
+    /* Subtle marquee bounce */
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .float-badge {
+      animation: floatBadge 2.4s ease-in-out infinite;
+    }
+
+    /* Custom range slider */
+    input[type="range"].neo-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      background: #FFF;
+      border: 3px solid #111111;
+      border-radius: 999px;
+    }
+    input[type="range"].neo-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      background: #FFE600;
+      border: 3px solid #111111;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #111111;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-[#FFE600] selection:text-[#111111]">
+
+  <!-- Firework Canvas Overlay (2-second burst on reveal) -->
+  <canvas id="fireworkCanvas" class="fixed inset-0 pointer-events-none z-40 hidden"></canvas>
+
+  <!-- Entry Gate / Audio Unlock Screen -->
+  <div id="entryGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#FF3B8D]/95 backdrop-blur-sm">
+    <div class="neo-box-lg bg-[#FFF7D6] max-w-xl w-full p-6 sm:p-8 text-center relative overflow-hidden">
+      <div class="flex justify-center gap-2 text-3xl sm:text-4xl mb-3 float-badge">
+        <span>🎪</span><span>🎉</span><span>🎡</span><span>🪩</span><span>🥳</span>
+      </div>
+      <div class="inline-block neo-pill bg-[#FFE600] px-4 py-1 text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-3">
+        GIFT EXCHANGE
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-3">
+        จับฉลากแลกของขวัญ
+      </h1>
+      <p class="text-base sm:text-lg font-bold text-[#222] mb-6">
+        กด <span class="px-2 py-0.5 bg-[#00E5FF] border-2 border-[#111] rounded-md">ENTER</span> หรือกดปุ่มค้างไว้เพื่อสุ่มการ์ด<br class="hidden sm:inline" />
+        ปล่อยมือปุ๊บ รอ 2 วิ แล้วพลิกเปิดการ์ด! 🎆
+      </p>
+
+      <div class="bg-white neo-box p-4 mb-6 text-left text-sm font-bold space-y-1.5">
+        <div>🎵 โหลดเพลงเปิดคลอจาก <code>./assets/bgmusic.mp3</code> อัตโนมัติ (Loop + ปรับความดังได้)</div>
+        <div>🔊 สังเคราะห์เสียง "กริ๊กๆๆๆๆ" และเสียงพลุแตกด้วย Web Audio API</div>
+        <div>📊 เชื่อมต่อ Google Sheets Apps Script เรียบร้อย พร้อมส่งผลลัพธ์เข้าแท็บใหม่</div>
+      </div>
+
+      <button id="enterPartyBtn" type="button" class="neo-btn w-full py-4 px-6 bg-[#FFE600] hover:bg-[#FFD000] text-xl sm:text-2xl font-black flex items-center justify-center gap-3 cursor-pointer">
+        <span>🔊</span>
+        <span>เปิดเสียง / เข้าสู่งาน</span>
+        <span>🎉</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Bunting Flags & Twinkling Lights -->
+  <header class="w-full relative z-20">
+    <!-- Bunting Flags -->
+    <div id="buntingContainer" class="w-full flex justify-between overflow-hidden px-1"></div>
+    <!-- String Lights -->
+    <div class="w-full flex items-center justify-around px-3 py-1.5 bg-[#111111] border-b-4 border-[#111111]">
+      <div id="lightsContainer" class="w-full flex items-center justify-around"></div>
+    </div>
+
+    <!-- Main Control Bar -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="neo-box bg-[#FF3B8D] text-white px-3.5 py-2 text-xl sm:text-2xl font-black flex items-center gap-2">
+          <span>🎡</span>
+          <span class="tracking-tight">กิจกรรมแลกของขวัญ</span>
+        </div>
+        <div class="hidden md:flex items-center gap-2 neo-pill bg-[#00E5FF] px-3.5 py-1.5 text-sm font-extrabold">
+          <span>เหลือในกอง:</span>
+          <span id="poolCountBadge" class="text-base font-black">0</span>
+          <span>คน</span>
+        </div>
+      </div>
+
+      <!-- Quick Audio & Setup Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="bgmToggleBtn" type="button" class="neo-btn bg-[#B8FF2C] hover:bg-[#A6F018] px-3 py-2 text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer" title="เปิด/ปิด เพลงคลอ">
+          <span id="bgmIcon">🎵</span>
+          <span id="bgmLabel">เล่นเพลง</span>
+        </button>
+
+        <div class="neo-pill bg-white px-3 py-1.5 flex items-center gap-2">
+          <span class="text-xs font-black">VOL</span>
+          <input id="bgmVolumeSlider" type="range" min="0" max="1" step="0.02" value="0.45" class="neo-slider w-20 sm:w-24" aria-label="ปรับความดังเพลงคลอ" />
+        </div>
+
+        <button id="sfxToggleBtn" type="button" class="neo-btn bg-[#FFE600] hover:bg-[#FFD000] px-3 py-2 text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer" title="เปิด/ปิด เสียงกริ๊กและพลุ">
+          <span id="sfxIcon">🔊</span>
+          <span id="sfxLabel">SFX</span>
+        </button>
+
+        <button id="openSetupBtn" type="button" class="neo-btn bg-[#9D4EDD] text-white hover:bg-[#8B38CE] px-3.5 py-2 text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer" title="ตั้งค่า (Ctrl+Shift+S / Alt+S)">
+          <span>⚙️</span>
+          <span>ตั้งค่า</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex flex-col gap-5 relative z-10">
+
+    <!-- Optional Picker Selector + Status Banner -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div class="lg:col-span-6 neo-box bg-white p-3.5 sm:p-4 flex flex-col justify-center gap-2 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="pickerSelect" class="text-xs sm:text-sm font-black uppercase tracking-wide flex items-center gap-2">
+            <span>🙋‍♂️</span>
+            <span id="pickerRoleLabel">คนแรกที่ออกมาจับของขวัญ (รับของขวัญคนแรก)</span>
+          </label>
+          <span id="chainBadge" class="neo-pill bg-[#B8FF2C] px-2.5 py-0.5 text-[11px] font-black">
+            โหมดส่งต่ออัตโนมัติ
+          </span>
+        </div>
+        <div class="flex gap-2">
+          <select id="pickerSelect" class="flex-1 min-w-0 neo-box px-3 py-2 text-sm sm:text-base font-bold bg-[#FFF7D6] focus:outline-none">
+            <option value="">-- เลือกคนแรกที่ออกมาจับ --</option>
+          </select>
+          <button id="randomFirstPickerBtn" type="button" class="neo-btn bg-[#FFE600] hover:bg-[#FFD000] px-3 py-2 text-xs sm:text-sm font-black cursor-pointer shrink-0 whitespace-nowrap" title="ดึงรายชื่อจาก Google Sheets แล้วสุ่มผู้จับคนแรก">
+            🎲 สุ่มคนแรก
+          </button>
+          <button id="clearPickerBtn" type="button" class="neo-btn bg-[#E5E7EB] px-3 py-2 text-xs font-black cursor-pointer shrink-0" title="ล้างผู้จับ">
+            ✕
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+          <input id="proxyPickerInput" type="text" placeholder="ฝากเพื่อนจับแทน (ถ้ามี)" class="min-w-0 neo-box px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#FFF7D6] focus:outline-none" />
+          <input id="drawNoteInput" type="text" placeholder="หมายเหตุ เช่น ฝากของไว้ที่โต๊ะ" class="min-w-0 neo-box px-3 py-1.5 text-xs sm:text-sm font-bold bg-[#FFF7D6] focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 neo-box bg-[#FFE600] p-3.5 sm:p-4 flex items-center justify-between gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="statusEmoji" class="text-2xl sm:text-4xl shrink-0">🎟️</span>
+          <div class="min-w-0">
+            <div class="text-[11px] sm:text-xs font-black uppercase tracking-wider opacity-80">สถานะเวที</div>
+            <div id="statusText" class="text-sm sm:text-xl font-black break-words">เลือกคนแรกที่ออกมาจับ แล้วกด ENTER หรือกดปุ่มค้างไว้ค่ะ</div>
+          </div>
+        </div>
+        <div class="md:hidden neo-pill bg-white px-3 py-1 text-xs font-black whitespace-nowrap shrink-0">
+          เหลือ <span id="poolCountBadgeMobile">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Spotlight: 2-Sided 3D Reveal Card -->
+    <section class="neo-box-lg bg-[#FF9E00] p-4 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden">
+      <!-- Decorative corner emojis -->
+      <div class="absolute top-3 left-4 text-2xl sm:text-3xl opacity-90 select-none">🎈</div>
+      <div class="absolute top-3 right-4 text-2xl sm:text-3xl opacity-90 select-none">🪩</div>
+      <div class="absolute bottom-3 left-4 text-2xl sm:text-3xl opacity-90 select-none">🎇</div>
+      <div class="absolute bottom-3 right-4 text-2xl sm:text-3xl opacity-90 select-none">🎤</div>
+
+      <div class="flip-scene w-full max-w-md h-64 sm:h-72 my-2">
+        <div id="revealFlipCard" class="flip-card">
+          <!-- Front (Cover Deck side) -->
+          <div id="cardFrontFace" class="flip-face bg-[#00E5FF] flex flex-col items-center justify-center p-6 text-center">
+            <div class="neo-pill bg-[#FFE600] px-3.5 py-1 text-xs font-black uppercase mb-3">
+              GIFT CARD
+            </div>
+            <div id="frontEmoji" class="text-6xl sm:text-7xl mb-2 drop-shadow">🎉</div>
+            <div id="frontPreviewLabel" class="text-xl sm:text-2xl font-black text-[#111]">
+              กำลังรอการสุ่ม...
+            </div>
+            <div class="mt-2 text-xs sm:text-sm font-bold bg-white/90 border-2 border-[#111] rounded-full px-3 py-1">
+              กดค้างเพื่อวิ่งสุ่มแล้วปล่อย
+            </div>
+          </div>
+
+          <!-- Back (Revealed Gift Owner side) -->
+          <div class="flip-face flip-face-back bg-[#FFF7D6] flex flex-col items-center justify-center p-4 sm:p-6 text-center">
+            <div class="neo-pill bg-[#FF3B8D] text-white px-3.5 py-1 text-xs sm:text-sm font-black uppercase mb-2">
+              🎊 ของขวัญชิ้นนี้เป็นของ... 🎊
+            </div>
+            <div id="revealedName" class="text-3xl sm:text-5xl md:text-6xl font-black text-[#111] break-words max-w-full leading-tight my-1">
+              -
+            </div>
+            <div id="nextPickerHint" class="mt-2 bg-[#B8FF2C] border-3 border-[#111] rounded-xl px-3.5 py-1.5 text-xs sm:text-base font-black shadow-[3px_3px_0_#111] max-w-full break-words">
+              🎁 ออกมายื่นมอบให้กัน แล้วเตรียมกด ENTER คนถัดไป!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Row -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-3 w-full">
+        <button id="drawHoldBtn" type="button" class="neo-btn bg-[#FF3B8D] hover:bg-[#FF1F7A] text-white px-6 sm:px-10 py-4 text-lg sm:text-2xl font-black flex items-center gap-3 cursor-pointer">
+          <span>🕹️</span>
+          <span id="drawBtnLabel">กดค้าง / ENTER เพื่อสุ่ม</span>
+        </button>
+
+        <button id="rerollBtn" type="button" disabled class="neo-btn bg-[#FFE600] hover:bg-[#FFD000] text-[#111] px-5 py-4 text-base sm:text-lg font-black flex items-center gap-2 cursor-pointer">
+          <span>🔁</span>
+          <span>Re-roll / จับใหม่</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Remaining Card Deck Carousel -->
+    <section class="neo-box bg-white p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+          <span>🃏</span>
+          <span>กองการ์ดที่เหลือในงาน</span>
+        </h2>
+        <span class="text-xs sm:text-sm font-bold text-[#444]">
+          การ์ดจะสลับกันไป • ตำแหน่งที่หยุดคือใบที่เปิด!
+        </span>
+      </div>
+      <div id="deckContainer" class="flex gap-3 sm:gap-4 overflow-x-auto pb-4 pt-4 px-2 scroll-smooth">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- History Strip (Compact single-line chain log) -->
+    <section class="neo-box bg-[#FFF7D6] p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <h2 class="text-lg sm:text-xl font-black flex items-center gap-2">
+          <span>🏆</span>
+          <span>ประวัติการจับฉลาก</span>
+        </h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="syncSheetBtn" type="button" class="neo-btn bg-[#00E5FF] hover:bg-[#00C8E0] px-3.5 py-1.5 text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
+            <span>☁️</span>
+            <span>ส่งเข้า Google Sheets</span>
+          </button>
+          <button id="exportXlsBtn" type="button" class="neo-btn bg-[#B8FF2C] hover:bg-[#A6F018] px-3.5 py-1.5 text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
+            <span>📊</span>
+            <span>Export .xls (ใครมอบให้ใคร)</span>
+          </button>
+          <span id="historyCountLabel" class="neo-pill bg-[#00E5FF] px-3 py-0.5 text-xs sm:text-sm font-black">0 รายการ</span>
+        </div>
+      </div>
+      <div id="historyList" class="divide-y-2 divide-[#111]/15 bg-white neo-box px-3 sm:px-4 py-1 text-sm sm:text-base font-bold">
+        <div class="py-3 text-sm font-bold text-[#555] italic">ยังไม่มีการจับฉลากในรอบนี้</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Setup Modal (Hidden by default, toggle via button or Ctrl+Shift+S / Alt+S) -->
+  <div id="setupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-xs overflow-y-auto">
+    <div class="neo-box-lg bg-[#FFF7D6] max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 relative my-auto">
+      <div class="flex items-center justify-between gap-3 border-b-4 border-[#111] pb-3 mb-5">
+        <h2 class="text-2xl sm:text-3xl font-black flex items-center gap-2">
+          <span>⚙️</span>
+          <span>โหมดตั้งค่า & จัดการรายชื่อ</span>
+        </h2>
+        <button id="closeSetupBtn" type="button" class="neo-btn bg-[#FF3B8D] text-white px-4 py-2 font-black cursor-pointer">
+          ✕ ปิด
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Left Column: Google Sheets & Names -->
+        <div class="space-y-4">
+          <div class="neo-box bg-white p-4 space-y-3">
+            <h3 class="font-black text-base sm:text-lg flex items-center gap-2">
+              <span>📊</span>
+              <span>เชื่อมต่อ Google Sheets (Apps Script Web App)</span>
+            </h3>
+            <p class="text-xs font-bold text-[#444]">
+              ตั้งค่าเริ่มต้นเป็น Web App URL ของคุณแล้ว สามารถกดโหลดรายชื่อหรือส่งผลลัพธ์เข้าแท็บใหม่ได้ทันที
+            </p>
+            <input id="sheetUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full neo-box px-3 py-2 text-sm font-bold bg-[#FFF7D6]" />
+            <div class="flex flex-wrap gap-2">
+              <button id="loadSheetBtn" type="button" class="neo-btn bg-[#00E5FF] px-4 py-2 text-sm font-black cursor-pointer">
+                🔄 โหลดรายชื่อจาก Sheet
+              </button>
+              <button id="saveSheetUrlBtn" type="button" class="neo-btn bg-[#B8FF2C] px-4 py-2 text-sm font-black cursor-pointer">
+                💾 บันทึกลิงก์
+              </button>
+            </div>
+            <div id="sheetStatusMsg" class="text-xs font-extrabold text-[#111]"></div>
+          </div>
+
+          <div class="neo-box bg-white p-4 space-y-3">
+            <h3 class="font-black text-base sm:text-lg flex items-center gap-2">
+              <span>✍️</span>
+              <span>เพิ่ม / แก้ไขรายชื่อในกองที่เหลือ</span>
+            </h3>
+            <div class="flex gap-2">
+              <input id="newNameInput" type="text" placeholder="พิมพ์ชื่อเล่น เช่น พี่อาร์ต, น้องมุก..." class="flex-1 neo-box px-3 py-2 text-sm font-bold bg-[#FFF7D6]" />
+              <button id="addNameBtn" type="button" class="neo-btn bg-[#FFE600] px-4 py-2 text-sm font-black cursor-pointer">
+                + เพิ่ม
+              </button>
+            </div>
+            <textarea id="bulkNamesTextarea" rows="5" class="w-full neo-box p-3 text-sm font-bold bg-[#FFF7D6]" placeholder="ใส่ชื่อเล่นทีละ 1 บรรทัด"></textarea>
+            <button id="applyBulkNamesBtn" type="button" class="neo-btn bg-[#9D4EDD] text-white px-4 py-2 text-sm font-black w-full cursor-pointer">
+              📥 อัปเดตรายชื่อกองปัจจุบัน (เริ่มรอบใหม่ด้วยรายชื่อนี้)
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Audio, MP3 Upload, Round Controls & History -->
+        <div class="space-y-4">
+          <div class="neo-box bg-white p-4 space-y-3">
+            <h3 class="font-black text-base sm:text-lg flex items-center gap-2">
+              <span>🎵</span>
+              <span>เพลงเปิดคลอ (MP3 Loop) & ทดสอบเสียง</span>
+            </h3>
+            <label class="block">
+              <span class="text-xs font-extrabold block mb-1">อัปโหลดไฟล์ MP3 สำรอง (ค่าเริ่มต้นใช้ <code>./assets/bgmusic.mp3</code>)</span>
+              <input id="mp3UploadInput" type="file" accept="audio/mpeg,audio/mp3,audio/*" class="w-full neo-box p-2 text-xs font-bold bg-[#FFF7D6] cursor-pointer" />
+            </label>
+            <div id="mp3FileName" class="text-xs font-bold text-[#444]">ค่าเริ่มต้น: ./assets/bgmusic.mp3 (Loop)</div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="testTickBtn" type="button" class="neo-btn bg-[#FFE600] px-3 py-2 text-xs font-black cursor-pointer">
+                🔊 ทดสอบเสียงกริ๊ก
+              </button>
+              <button id="testFireworkBtn" type="button" class="neo-btn bg-[#FF3B8D] text-white px-3 py-2 text-xs font-black cursor-pointer">
+                🎆 ทดสอบพลุแตก
+              </button>
+            </div>
+          </div>
+
+          <div class="neo-box bg-white p-4 space-y-3">
+            <h3 class="font-black text-base sm:text-lg flex items-center gap-2">
+              <span>🕹️</span>
+              <span>ควบคุมรอบการจับฉลาก</span>
+            </h3>
+            <div class="flex flex-wrap gap-2">
+              <button id="undoLastBtn" type="button" class="neo-btn bg-[#00E5FF] px-4 py-2 text-sm font-black cursor-pointer">
+                ↩️ Undo ล่าสุด
+              </button>
+              <button id="resetRoundBtn" type="button" class="neo-btn bg-[#FF3B8D] text-white px-4 py-2 text-sm font-black cursor-pointer">
+                🔄 Reset รอบทั้งหมด
+              </button>
+            </div>
+            <div id="modalMessageBox" class="hidden neo-box bg-[#FFE600] p-3 text-xs font-black"></div>
+          </div>
+
+          <div class="neo-box bg-white p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-black text-base sm:text-lg flex items-center gap-2">
+                <span>📜</span>
+                <span>ประวัติผู้โชคดี (Modal View)</span>
+              </h3>
+              <button id="exportXlsModalBtn" type="button" class="neo-btn bg-[#B8FF2C] hover:bg-[#A6F018] px-3 py-1.5 text-xs font-black cursor-pointer">
+                📊 Export .xls
+              </button>
+            </div>
+            <div id="modalHistoryList" class="max-h-48 overflow-y-auto space-y-1.5 text-sm font-bold"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * จับฉลากแลกของขวัญ — งานวัดปาร์ตี้บริษัท (Neubrutalism Single-File App)
+     * ============================================================================
+     */
+
+    const COVER_PALETTES = [
+      { bg: '#FF3B8D', text: '#FFFFFF', emoji: '🎉' },
+      { bg: '#00E5FF', text: '#111111', emoji: '🪩' },
+      { bg: '#FFE600', text: '#111111', emoji: '🎡' },
+      { bg: '#B8FF2C', text: '#111111', emoji: '🎈' },
+      { bg: '#9D4EDD', text: '#FFFFFF', emoji: '🎪' },
+      { bg: '#FF9E00', text: '#111111', emoji: '🎇' },
+      { bg: '#FF5D8F', text: '#FFFFFF', emoji: '🎤' },
+      { bg: '#4CC9F0', text: '#111111', emoji: '🥳' }
+    ];
+
+    const DEFAULT_NAMES = [
+      'พี่อาร์ต', 'น้องมุก', 'พี่เต๋า', 'น้องฟ้า', 'พี่บอส', 'น้องพลอย',
+      'พี่กอล์ฟ', 'น้องแนท', 'พี่เบียร์', 'น้องมายด์', 'พี่เจมส์', 'น้องแพรว',
+      'พี่นัท', 'น้องออม', 'พี่ตูน', 'น้องใบเฟิร์น'
+    ];
+
+    const DEFAULT_SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwWyZuE5SoOJYQhFAcI-uGy4tGB7YID1CZqJFaa99polpxorHPlalxkUTGuNzoTl-gt/exec';
+    const DEFAULT_BGM_PATH = './assets/bgmusic.mp3';
+    const STORAGE_KEY = 'party_gift_lottery_v1';
+
+    let state = {
+      allNames: [...DEFAULT_NAMES],
+      pool: [...DEFAULT_NAMES],
+      history: [],
+      sheetUrl: DEFAULT_SHEET_WEB_APP_URL,
+      bgmVolume: 0.45,
+      sfxEnabled: true,
+      bgmPlaying: false,
+      lastDraw: null
+    };
+
+    let isHolding = false;
+    let isSpinning = false;
+    let isCoasting = false;
+    let activeIndex = 0;
+    let spinRafId = null;
+    let lastTickTime = 0;
+    let coastStartTime = 0;
+    let coastStartIndex = 0;
+    let coastTargetIndex = 0;
+    const COAST_DURATION_MS = 2000;
+
+    const AudioEngine = {
+      ctx: null,
+      bgmAudio: new Audio(),
+      bgmObjectUrl: null,
+      bgmReady: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        this.bgmAudio.loop = true;
+        this.bgmAudio.volume = state.bgmVolume;
+      },
+
+      setupDefaultBgm() {
+        this.bgmAudio.src = DEFAULT_BGM_PATH;
+        this.bgmAudio.loop = true;
+        this.bgmAudio.volume = state.bgmVolume;
+        this.bgmReady = true;
+      },
+
+      playClickTick() {
+        if (!state.sfxEnabled) return;
+        this.init();
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(920 + Math.random() * 220, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.035);
+
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        } catch (err) {
+          console.warn('Tick audio error:', err);
+        }
+      },
+
+      playFireworkBoom() {
+        if (!state.sfxEnabled) return;
+        this.init();
+        try {
+          const now = this.ctx.currentTime;
+          const bufferSize = this.ctx.sampleRate * 0.9;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1400, now);
+          filter.frequency.exponentialRampToValueAtTime(160, now + 0.85);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(now);
+
+          const chime = this.ctx.createOscillator();
+          const chimeGain = this.ctx.createGain();
+          chime.type = 'sine';
+          chime.frequency.setValueAtTime(660, now + 0.05);
+          chime.frequency.exponentialRampToValueAtTime(1320, now + 0.35);
+          chimeGain.gain.setValueAtTime(0.12, now + 0.05);
+          chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          chime.connect(chimeGain);
+          chimeGain.connect(this.ctx.destination);
+          chime.start(now + 0.05);
+          chime.stop(now + 0.5);
+        } catch (err) {
+          console.warn('Firework audio error:', err);
+        }
+      },
+
+      setBgmFile(file) {
+        if (!file) return;
+        if (this.bgmObjectUrl) {
+          URL.revokeObjectURL(this.bgmObjectUrl);
+        }
+        this.bgmObjectUrl = URL.createObjectURL(file);
+        this.bgmAudio.src = this.bgmObjectUrl;
+        this.bgmAudio.loop = true;
+        this.bgmAudio.volume = state.bgmVolume;
+        this.bgmReady = true;
+        document.getElementById('mp3FileName').textContent = `ไฟล์ที่เลือก: ${file.name} (Loop)`;
+        this.playBgm();
+      },
+
+      playBgm() {
+        this.init();
+        if (!this.bgmReady || !this.bgmAudio.src) {
+          this.setupDefaultBgm();
+        }
+        this.bgmAudio.loop = true;
+        this.bgmAudio.volume = state.bgmVolume;
+        this.bgmAudio.play().then(() => {
+          state.bgmPlaying = true;
+          updateAudioUI();
+        }).catch((err) => {
+          console.warn('BGM play blocked or missing file:', err);
+          state.bgmPlaying = false;
+          updateAudioUI();
+        });
+      },
+
+      pauseBgm() {
+        this.bgmAudio.pause();
+        state.bgmPlaying = false;
+        updateAudioUI();
+      },
+
+      setVolume(vol) {
+        state.bgmVolume = Math.max(0, Math.min(1, Number(vol)));
+        this.bgmAudio.volume = state.bgmVolume;
+        saveState();
+      }
+    };
+
+    AudioEngine.bgmAudio.addEventListener('error', () => {
+      if (!AudioEngine.bgmObjectUrl) {
+        document.getElementById('mp3FileName').textContent = 'ไม่พบ ./assets/bgmusic.mp3 — สามารถอัปโหลด MP3 เองได้ค่ะ';
+      }
+    });
+
+    const FireworkSystem = {
+      canvas: document.getElementById('fireworkCanvas'),
+      ctx: null,
+      particles: [],
+      animId: null,
+      endTime: 0,
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+
+      spawnBurst(cx, cy) {
+        const colors = ['#FF3B8D', '#00E5FF', '#FFE600', '#B8FF2C', '#9D4EDD', '#FF9E00', '#FFFFFF'];
+        for (let i = 0; i < 65; i++) {
+          const angle = (Math.PI * 2 * i) / 65 + (Math.random() - 0.5) * 0.25;
+          const speed = 2.5 + Math.random() * 8.5;
+          this.particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            gravity: 0.14,
+            alpha: 1,
+            decay: 0.014 + Math.random() * 0.012,
+            size: 4 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      },
+
+      triggerForTwoSeconds() {
+        this.resize();
+        this.ctx = this.canvas.getContext('2d');
+        this.canvas.classList.remove('hidden');
+        this.particles = [];
+        this.endTime = performance.now() + 2000;
+
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        this.spawnBurst(w * 0.5, h * 0.36);
+        setTimeout(() => this.spawnBurst(w * 0.25, h * 0.3), 380);
+        setTimeout(() => this.spawnBurst(w * 0.75, h * 0.32), 680);
+        setTimeout(() => this.spawnBurst(w * 0.5, h * 0.25), 1100);
+
+        if (this.animId) cancelAnimationFrame(this.animId);
+
+        const loop = (now) => {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.vx *= 0.985;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0) {
+              this.particles.splice(i, 1);
+              continue;
+            }
+            this.ctx.save();
+            this.ctx.globalAlpha = Math.max(0, p.alpha);
+            this.ctx.fillStyle = p.color;
+            this.ctx.strokeStyle = '#111111';
+            this.ctx.lineWidth = 2;
+            this.ctx.beginPath();
+            this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            this.ctx.fill();
+            this.ctx.stroke();
+            this.ctx.restore();
+          }
+
+          if (now < this.endTime || this.particles.length > 0) {
+            this.animId = requestAnimationFrame(loop);
+          } else {
+            this.canvas.classList.add('hidden');
+            this.animId = null;
+          }
+        };
+        this.animId = requestAnimationFrame(loop);
+      }
+    };
+
+    function renderDecorations() {
+      const bunting = document.getElementById('buntingContainer');
+      const lights = document.getElementById('lightsContainer');
+      const flagColors = ['#FF3B8D', '#FFE600', '#00E5FF', '#B8FF2C', '#9D4EDD', '#FF9E00'];
+      const bulbColors = ['#FF3B8D', '#FFE600', '#00E5FF', '#B8FF2C', '#FF9E00'];
+
+      bunting.innerHTML = '';
+      lights.innerHTML = '';
+
+      const count = Math.max(10, Math.floor(window.innerWidth / 58));
+      for (let i = 0; i < count; i++) {
+        const flag = document.createElement('div');
+        flag.className = 'bunting-flag flex-1 h-9 sm:h-11 mx-0.5';
+        flag.style.backgroundColor = flagColors[i % flagColors.length];
+        flag.style.animationDelay = `${(i % 5) * 0.18}s`;
+        bunting.appendChild(flag);
+
+        const bulb = document.createElement('div');
+        const col = bulbColors[i % bulbColors.length];
+        bulb.className = 'bulb';
+        bulb.style.backgroundColor = col;
+        bulb.style.color = col;
+        bulb.style.animationDelay = `${(i % 4) * 0.25}s`;
+        lights.appendChild(bulb);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          allNames: state.allNames,
+          pool: state.pool,
+          history: state.history,
+          sheetUrl: state.sheetUrl,
+          bgmVolume: state.bgmVolume,
+          sfxEnabled: state.sfxEnabled,
+          lastDraw: state.lastDraw
+        }));
+      } catch (err) {
+        console.warn('LocalStorage save failed:', err);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.allNames) && parsed.allNames.length) state.allNames = parsed.allNames;
+        if (Array.isArray(parsed.pool)) state.pool = parsed.pool;
+        if (Array.isArray(parsed.history)) state.history = parsed.history;
+        if (typeof parsed.sheetUrl === 'string' && parsed.sheetUrl.trim()) state.sheetUrl = parsed.sheetUrl.trim();
+        if (typeof parsed.bgmVolume === 'number') state.bgmVolume = parsed.bgmVolume;
+        if (typeof parsed.sfxEnabled === 'boolean') state.sfxEnabled = parsed.sfxEnabled;
+        if (parsed.lastDraw) state.lastDraw = parsed.lastDraw;
+      } catch (err) {
+        console.warn('LocalStorage load failed:', err);
+      }
+    }
+
+    function renderAll() {
+      const count = state.pool.length;
+      document.getElementById('poolCountBadge').textContent = count;
+      document.getElementById('poolCountBadgeMobile').textContent = count;
+      document.getElementById('historyCountLabel').textContent = `${state.history.length} รายการ`;
+
+      const pickerSelect = document.getElementById('pickerSelect');
+      const currentPicker = pickerSelect.value;
+      pickerSelect.innerHTML = `<option value="">${state.history.length === 0 ? '-- เลือกคนแรกที่ออกมาจับ --' : '-- เลือกผู้จับ --'}</option>`;
+      state.allNames.forEach((name) => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        if (name === currentPicker) opt.selected = true;
+        pickerSelect.appendChild(opt);
+      });
+
+      const roleLabel = document.getElementById('pickerRoleLabel');
+      const chainBadge = document.getElementById('chainBadge');
+      if (state.history.length === 0) {
+        roleLabel.textContent = 'คนแรกที่ออกมาจับของขวัญ (ผู้รับ)';
+        chainBadge.textContent = 'รอเลือกคนแรก';
+        chainBadge.className = 'neo-pill bg-[#FFE600] px-2.5 py-0.5 text-[11px] font-black';
+      } else {
+        roleLabel.textContent = 'ผู้ที่กำลังกด ENTER จับของขวัญ (ส่งต่ออัตโนมัติ)';
+        chainBadge.textContent = 'ส่งต่อจากคนล่าสุด';
+        chainBadge.className = 'neo-pill bg-[#B8FF2C] px-2.5 py-0.5 text-[11px] font-black';
+      }
+
+      const deck = document.getElementById('deckContainer');
+      deck.innerHTML = '';
+      if (count === 0) {
+        deck.innerHTML = '<div class="w-full text-center py-6 font-black text-lg">🎊 จับครบทุกคนในกองแล้ว! กด Reset รอบหรือเพิ่มรายชื่อในตั้งค่าได้ค่ะ</div>';
+      } else {
+        if (activeIndex >= count) activeIndex = 0;
+        state.pool.forEach((name, idx) => {
+          const pal = COVER_PALETTES[idx % COVER_PALETTES.length];
+          const card = document.createElement('div');
+          card.className = `deck-card shrink-0 w-32 sm:w-36 h-44 sm:h-48 rounded-2xl border-4 border-[#111] shadow-[5px_5px_0_#111] flex flex-col items-center justify-center p-3 text-center cursor-pointer ${idx === activeIndex ? 'is-active' : ''}`;
+          card.style.backgroundColor = pal.bg;
+          card.style.color = pal.text;
+          card.innerHTML = `
+            <div class="text-4xl sm:text-5xl mb-2">${pal.emoji}</div>
+            <div class="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full border-2 border-[#111] bg-white/85 text-[#111]">
+              การ์ด #${idx + 1}
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            if (isSpinning || isCoasting) return;
+            activeIndex = idx;
+            syncFrontCardToIndex(idx);
+            renderDeckHighlights();
+          });
+          deck.appendChild(card);
+        });
+      }
+
+      const historyEl = document.getElementById('historyList');
+      const modalHistoryEl = document.getElementById('modalHistoryList');
+      if (state.history.length === 0) {
+        historyEl.innerHTML = '<div class="py-3 text-sm font-bold text-[#555] italic">ยังไม่มีการจับฉลากในรอบนี้</div>';
+        modalHistoryEl.innerHTML = '<div class="text-xs text-[#555]">ยังไม่มีประวัติ</div>';
+      } else {
+        historyEl.innerHTML = state.history.map((item, i) => {
+          const orderNum = state.history.length - i;
+          const status = item.status || 'รอมอบ';
+          const pickerText = item.picker || 'ไม่ระบุ';
+          const proxyText = item.proxyPicker ? ` (แทน: ${item.proxyPicker})` : '';
+          const noteText = item.note ? ` • ${item.note}` : '';
+          return `
+            <div class="py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+              <div class="min-w-0 leading-snug">
+                <span class="text-xs font-black text-[#666] mr-1.5">#${orderNum}</span>
+                <span class="font-black text-[#111]">${escapeHtml(pickerText)}</span>
+                <span class="text-[#444]">จับของขวัญได้เป็นของ</span>
+                <span class="font-black text-[#FF3B8D]">${escapeHtml(item.giftOwner)}</span>
+                ${proxyText ? `<span class="text-xs font-extrabold text-[#9D4EDD]">${escapeHtml(proxyText)}</span>` : ''}
+                ${noteText ? `<span class="text-xs font-bold text-[#666]">${escapeHtml(noteText)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[11px] font-bold text-[#666]">${escapeHtml(item.timestamp || '')}</span>
+                <select data-history-id="${item.id}" class="history-status-select border-2 border-[#111] rounded-lg px-2 py-0.5 text-xs font-black bg-[#FFF7D6] cursor-pointer">
+                  <option value="รอมอบ" ${status === 'รอมอบ' ? 'selected' : ''}>⏳ รอมอบ</option>
+                  <option value="มอบแล้ว" ${status === 'มอบแล้ว' ? 'selected' : ''}>✅ มอบแล้ว</option>
+                  <option value="ฝากไว้" ${status === 'ฝากไว้' ? 'selected' : ''}>📦 ฝากไว้</option>
+                </select>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        modalHistoryEl.innerHTML = state.history.map((item, i) => `
+          <div class="flex items-center justify-between bg-[#FFF7D6] border-2 border-[#111] rounded-lg px-3 py-1.5 gap-2">
+            <span class="truncate">#${state.history.length - i} <strong>${escapeHtml(item.picker || '-')}</strong> จับของขวัญได้เป็นของ <strong>${escapeHtml(item.giftOwner)}</strong></span>
+            <span class="text-xs font-black shrink-0">${escapeHtml(item.status || 'รอมอบ')}${item.proxyPicker ? ` (แทน: ${escapeHtml(item.proxyPicker)})` : ''}</span>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.history-status-select').forEach((sel) => {
+          sel.addEventListener('change', (e) => {
+            const id = Number(e.target.getAttribute('data-history-id'));
+            const found = state.history.find((h) => h.id === id);
+            if (found) {
+              found.status = e.target.value;
+              saveState();
+              renderAll();
+            }
+          });
+        });
+      }
+
+      document.getElementById('sheetUrlInput').value = state.sheetUrl || DEFAULT_SHEET_WEB_APP_URL;
+      document.getElementById('bulkNamesTextarea').value = state.pool.join('\n');
+      document.getElementById('bgmVolumeSlider').value = state.bgmVolume;
+
+      const drawBtn = document.getElementById('drawHoldBtn');
+      drawBtn.disabled = state.pool.length === 0 && !isSpinning && !isCoasting;
+      document.getElementById('rerollBtn').disabled = !state.lastDraw || isSpinning || isCoasting;
+      document.getElementById('undoLastBtn').disabled = state.history.length === 0;
+
+      syncFrontCardToIndex(activeIndex);
+      updateAudioUI();
+    }
+
+    function renderDeckHighlights() {
+      const cards = document.querySelectorAll('#deckContainer .deck-card');
+      cards.forEach((el, idx) => {
+        el.classList.toggle('is-active', idx === activeIndex);
+        if (idx === activeIndex) {
+          el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    }
+
+    function syncFrontCardToIndex(idx) {
+      const front = document.getElementById('cardFrontFace');
+      const emojiEl = document.getElementById('frontEmoji');
+      const labelEl = document.getElementById('frontPreviewLabel');
+      const pal = COVER_PALETTES[idx % COVER_PALETTES.length];
+      front.style.backgroundColor = pal.bg;
+      front.style.color = pal.text;
+      emojiEl.textContent = pal.emoji;
+      labelEl.textContent = state.pool.length > 0 ? `การ์ดใบที่ #${idx + 1}` : 'หมดกองแล้ว!';
+    }
+
+    function updateAudioUI() {
+      document.getElementById('bgmIcon').textContent = state.bgmPlaying ? '🎶' : '🎵';
+      document.getElementById('bgmLabel').textContent = state.bgmPlaying ? 'กำลังเล่น' : 'เล่นเพลง';
+      document.getElementById('sfxIcon').textContent = state.sfxEnabled ? '🔊' : '🔇';
+      document.getElementById('sfxLabel').textContent = state.sfxEnabled ? 'SFX ON' : 'SFX OFF';
+    }
+
+    function setStatus(emoji, text) {
+      document.getElementById('statusEmoji').textContent = emoji;
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function startHoldSpin() {
+      if (isCoasting || state.pool.length === 0) return;
+      AudioEngine.init();
+      isHolding = true;
+      isSpinning = true;
+      lastTickTime = 0;
+
+      document.getElementById('revealFlipCard').classList.remove('is-flipped');
+      document.getElementById('drawHoldBtn').classList.add('is-pressed');
+      document.getElementById('drawBtnLabel').textContent = 'ปล่อยมือเพื่อชะลอ 2 วิ!';
+      setStatus('⚡', 'กำลังวิ่งสุ่มการ์ด... กริ๊กๆๆๆๆๆๆ!');
+
+      if (spinRafId) cancelAnimationFrame(spinRafId);
+
+      const spinLoop = (now) => {
+        if (!isHolding) return;
+        const tickInterval = 70;
+        if (now - lastTickTime >= tickInterval) {
+          activeIndex = (activeIndex + 1) % state.pool.length;
+          syncFrontCardToIndex(activeIndex);
+          renderDeckHighlights();
+          AudioEngine.playClickTick();
+          lastTickTime = now;
+        }
+        spinRafId = requestAnimationFrame(spinLoop);
+      };
+      spinRafId = requestAnimationFrame(spinLoop);
+    }
+
+    function releaseHoldToCoast() {
+      if (!isHolding && !isSpinning) return;
+      isHolding = false;
+      document.getElementById('drawHoldBtn').classList.remove('is-pressed');
+
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+
+      if (state.pool.length === 0) {
+        isSpinning = false;
+        return;
+      }
+
+      isCoasting = true;
+      coastStartTime = performance.now();
+      coastStartIndex = activeIndex;
+      const extraSteps = Math.max(6, Math.floor(state.pool.length * 1.4) + Math.floor(Math.random() * state.pool.length));
+      coastTargetIndex = (coastStartIndex + extraSteps) % state.pool.length;
+      let lastCoastStep = -1;
+
+      document.getElementById('drawBtnLabel').textContent = 'กำลังชะลอ 2 วิ...';
+      setStatus('⏳', 'ปล่อยมือแล้ว! กำลังชะลออีก 2 วินาที...');
+
+      const coastLoop = (now) => {
+        const elapsed = now - coastStartTime;
+        const t = Math.min(1, elapsed / COAST_DURATION_MS);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const currentStep = Math.floor(eased * extraSteps);
+
+        if (currentStep !== lastCoastStep) {
+          lastCoastStep = currentStep;
+          activeIndex = (coastStartIndex + currentStep) % state.pool.length;
+          syncFrontCardToIndex(activeIndex);
+          renderDeckHighlights();
+          AudioEngine.playClickTick();
+        }
+
+        if (t < 1) {
+          spinRafId = requestAnimationFrame(coastLoop);
+        } else {
+          isCoasting = false;
+          isSpinning = false;
+          spinRafId = null;
+          activeIndex = coastTargetIndex;
+          syncFrontCardToIndex(activeIndex);
+          renderDeckHighlights();
+          finalizeReveal(activeIndex);
+        }
+      };
+
+      spinRafId = requestAnimationFrame(coastLoop);
+    }
+
+    function finalizeReveal(idx) {
+      const giftOwner = state.pool.splice(idx, 1)[0];
+      const pickerSelect = document.getElementById('pickerSelect');
+      const picker = pickerSelect.value || '';
+      const proxyPicker = document.getElementById('proxyPickerInput').value.trim();
+      const note = document.getElementById('drawNoteInput').value.trim();
+
+      const record = {
+        id: Date.now(),
+        giftOwner,
+        picker,
+        proxyPicker,
+        status: proxyPicker ? 'ฝากไว้' : 'รอมอบ',
+        note,
+        timestamp: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      state.history.unshift(record);
+      state.lastDraw = { giftOwner, picker, previousPicker: picker, index: idx };
+
+      document.getElementById('revealedName').textContent = giftOwner;
+      document.getElementById('nextPickerHint').textContent = state.pool.length > 0
+        ? `🎁 ${giftOwner} ออกมามอบของขวัญ แล้วเตรียมกด ENTER คนถัดไป!`
+        : '🎊 จับครบทุกคนแล้ว! ยินดีด้วยค่ะ!';
+      document.getElementById('revealFlipCard').classList.add('is-flipped');
+      document.getElementById('drawBtnLabel').textContent = 'กดค้าง / ENTER เพื่อสุ่ม';
+
+      if (state.pool.length > 0) {
+        pickerSelect.value = giftOwner;
+      }
+
+      setStatus('🎆', `${picker || 'ผู้จับ'} จับของขวัญได้เป็นของ "${giftOwner}"! → คนถัดไป: ${giftOwner}`);
+
+      AudioEngine.playFireworkBoom();
+      FireworkSystem.triggerForTwoSeconds();
+
+      document.getElementById('proxyPickerInput').value = '';
+      document.getElementById('drawNoteInput').value = '';
+
+      activeIndex = state.pool.length > 0 ? idx % state.pool.length : 0;
+      saveState();
+      renderAll();
+    }
+
+    function rerollLastDraw() {
+      if (!state.lastDraw || isSpinning || isCoasting) return;
+      const { giftOwner, previousPicker, index } = state.lastDraw;
+
+      if (state.history.length > 0 && state.history[0].giftOwner === giftOwner) {
+        state.history.shift();
+      }
+
+      const insertAt = Math.min(Math.max(0, index ?? 0), state.pool.length);
+      state.pool.splice(insertAt, 0, giftOwner);
+      state.lastDraw = null;
+      activeIndex = insertAt;
+
+      if (previousPicker) {
+        document.getElementById('pickerSelect').value = previousPicker;
+      }
+
+      document.getElementById('revealFlipCard').classList.remove('is-flipped');
+      setStatus('🔁', `คืนชื่อ "${giftOwner}" เข้ากองแล้ว! กดสุ่มใหม่ได้เลยค่ะ`);
+      saveState();
+      renderAll();
+    }
+
+    function exportHistoryToXls() {
+      if (state.history.length === 0) {
+        setStatus('ℹ️', 'ยังไม่มีประวัติการจับฉลากสำหรับ Export เป็นไฟล์ .xls ค่ะ');
+        return;
+      }
+
+      const escapeXml = (val) => String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+
+      const rows = [...state.history].reverse().map((item, idx) => {
+        const cells = [
+          idx + 1,
+          item.picker || '(ไม่ระบุ)',
+          item.giftOwner || '',
+          item.proxyPicker || '-',
+          item.status || 'รอมอบ',
+          item.timestamp || '',
+          item.note || ''
+        ];
+        return `<Row>${cells.map((c) => `<Cell><Data ss:Type="String">${escapeXml(c)}</Data></Cell>`).join('')}</Row>`;
+      }).join('');
+
+      const headers = [
+        'ลำดับที่',
+        'ผู้จับฉลาก (ผู้รับของ)',
+        'เจ้าของของขวัญ (ผู้มอบ)',
+        'ผู้จับแทน',
+        'สถานะการมอบของ',
+        'เวลาที่จับได้',
+        'หมายเหตุ'
+      ];
+
+      const headerRow = `<Row>${headers.map((h) => `<Cell><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`).join('')}</Row>`;
+
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="สรุปแลกของขวัญ">
+    <Table>
+      ${headerRow}
+      ${rows}
+    </Table>
+  </Worksheet>
+</Workbook>`;
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `gift-exchange-summary-${stamp}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      setStatus('📊', `Export ไฟล์ gift-exchange-summary-${stamp}.xls เรียบร้อยแล้วค่ะ!`);
+    }
+
+    async function syncHistoryToGoogleSheet() {
+      const url = (state.sheetUrl || DEFAULT_SHEET_WEB_APP_URL).trim();
+      if (!url) {
+        setStatus('⚠️', 'ไม่พบลิงก์ Google Sheets Web App ค่ะ');
+        return;
+      }
+      if (state.history.length === 0) {
+        setStatus('ℹ️', 'ยังไม่มีประวัติการจับฉลากให้ส่งเข้า Google Sheets ค่ะ');
+        return;
+      }
+
+      const records = [...state.history].reverse();
+      setStatus('☁️', 'กำลังส่งผลลัพธ์ไปสร้างแท็บใหม่ใน Google Sheets...');
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ records })
+        });
+        setStatus('☁️', `ส่งข้อมูล ${records.length} รายการเข้า Google Sheets เรียบร้อยแล้วค่ะ (ตรวจสอบแท็บ Export_... ได้เลย)`);
+      } catch (err) {
+        console.warn('Sync to Google Sheets error:', err);
+        setStatus('❌', 'ส่งข้อมูลเข้า Google Sheets ไม่สำเร็จค่ะ');
+      }
+    }
+
+    document.getElementById('syncSheetBtn').addEventListener('click', syncHistoryToGoogleSheet);
+    document.getElementById('exportXlsBtn').addEventListener('click', exportHistoryToXls);
+    document.getElementById('exportXlsModalBtn').addEventListener('click', exportHistoryToXls);
+
+    document.getElementById('enterPartyBtn').addEventListener('click', () => {
+      AudioEngine.init();
+      AudioEngine.setupDefaultBgm();
+      document.getElementById('entryGate').classList.add('hidden');
+      AudioEngine.playBgm();
+    });
+
+    const drawBtn = document.getElementById('drawHoldBtn');
+    drawBtn.addEventListener('mousedown', (e) => {
+      if (e.button === 0) startHoldSpin();
+    });
+    window.addEventListener('mouseup', () => {
+      if (isHolding) releaseHoldToCoast();
+    });
+    drawBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      startHoldSpin();
+    }, { passive: false });
+    window.addEventListener('touchend', () => {
+      if (isHolding) releaseHoldToCoast();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const setupOpen = !document.getElementById('setupModal').classList.contains('hidden');
+      if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's') || (e.altKey && e.key.toLowerCase() === 's')) {
+        e.preventDefault();
+        toggleSetupModal();
+        return;
+      }
+      if (setupOpen) return;
+      if (e.key === 'Enter' && !e.repeat && !isCoasting) {
+        e.preventDefault();
+        startHoldSpin();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter' && isHolding) {
+        e.preventDefault();
+        releaseHoldToCoast();
+      }
+    });
+
+    document.getElementById('rerollBtn').addEventListener('click', rerollLastDraw);
+    document.getElementById('randomFirstPickerBtn').addEventListener('click', pickRandomFirstFromSheet);
+    document.getElementById('clearPickerBtn').addEventListener('click', () => {
+      document.getElementById('pickerSelect').value = '';
+    });
+
+    document.getElementById('bgmToggleBtn').addEventListener('click', () => {
+      if (state.bgmPlaying) AudioEngine.pauseBgm();
+      else AudioEngine.playBgm();
+    });
+    document.getElementById('bgmVolumeSlider').addEventListener('input', (e) => {
+      AudioEngine.setVolume(e.target.value);
+    });
+    document.getElementById('sfxToggleBtn').addEventListener('click', () => {
+      state.sfxEnabled = !state.sfxEnabled;
+      saveState();
+      updateAudioUI();
+    });
+
+    document.getElementById('mp3UploadInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) AudioEngine.setBgmFile(file);
+    });
+
+    document.getElementById('testTickBtn').addEventListener('click', () => AudioEngine.playClickTick());
+    document.getElementById('testFireworkBtn').addEventListener('click', () => {
+      AudioEngine.playFireworkBoom();
+      FireworkSystem.triggerForTwoSeconds();
+    });
+
+    document.getElementById('addNameBtn').addEventListener('click', () => {
+      const input = document.getElementById('newNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+      if (!state.allNames.includes(name)) state.allNames.push(name);
+      state.pool.push(name);
+      input.value = '';
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('applyBulkNamesBtn').addEventListener('click', () => {
+      const lines = document.getElementById('bulkNamesTextarea').value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (lines.length === 0) return;
+      state.allNames = [...lines];
+      state.pool = [...lines];
+      state.history = [];
+      state.lastDraw = null;
+      activeIndex = 0;
+      document.getElementById('revealFlipCard').classList.remove('is-flipped');
+      saveState();
+      renderAll();
+      showModalMessage(`อัปเดตรายชื่อ ${lines.length} คน และเริ่มรอบใหม่แล้วค่ะ`);
+    });
+
+    function toggleSetupModal(forceOpen) {
+      const modal = document.getElementById('setupModal');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : modal.classList.contains('hidden');
+      modal.classList.toggle('hidden', !shouldOpen);
+      modal.classList.toggle('flex', shouldOpen);
+      renderAll();
+    }
+
+    document.getElementById('openSetupBtn').addEventListener('click', () => toggleSetupModal(true));
+    document.getElementById('closeSetupBtn').addEventListener('click', () => toggleSetupModal(false));
+
+    document.getElementById('saveSheetUrlBtn').addEventListener('click', () => {
+      state.sheetUrl = document.getElementById('sheetUrlInput').value.trim() || DEFAULT_SHEET_WEB_APP_URL;
+      saveState();
+      showModalMessage('บันทึกลิงก์ Google Sheets แล้วค่ะ');
+    });
+    document.getElementById('loadSheetBtn').addEventListener('click', () => loadNamesFromGoogleSheet({ syncPool: true }));
+
+    function showModalMessage(msg) {
+      const box = document.getElementById('modalMessageBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function parseSheetNames(rawText) {
+      const trimmed = String(rawText || '').trim();
+      if (!trimmed) return [];
+
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        try {
+          const data = JSON.parse(trimmed);
+          const rows = Array.isArray(data) ? data : (Array.isArray(data.names) ? data.names : (Array.isArray(data.data) ? data.data : []));
+          return rows.map((row) => {
+            if (typeof row === 'string') return row.trim();
+            if (row && typeof row === 'object') {
+              return String(row.nickname || row.name || row.ชื่อ || Object.values(row)[0] || '').trim();
+            }
+            return '';
+          }).filter(Boolean);
+        } catch (_) {
+          // Fall through to CSV parser
+        }
+      }
+
+      const lines = trimmed.split(/\r?\n/).filter(Boolean);
+      const names = [];
+      for (let i = 0; i < lines.length; i++) {
+        const cols = lines[i].match(/("([^"]|"")*"|[^,]+)/g) || [];
+        const firstCol = (cols[0] || '').replace(/^"|"$/g, '').replace(/""/g, '"').trim();
+        if (!firstCol) continue;
+        if (i === 0 && /^(nickname|name|ชื่อ|ชื่อเล่น)$/i.test(firstCol)) continue;
+        names.push(firstCol);
+      }
+      return names;
+    }
+
+    async function loadNamesFromGoogleSheet({ syncPool = false } = {}) {
+      const urlInput = document.getElementById('sheetUrlInput');
+      const url = (urlInput ? urlInput.value.trim() : '') || state.sheetUrl || DEFAULT_SHEET_WEB_APP_URL;
+      const statusEl = document.getElementById('sheetStatusMsg');
+
+      state.sheetUrl = url;
+      saveState();
+
+      if (statusEl) statusEl.textContent = '⏳ กำลังดึงรายชื่อจาก Google Sheets...';
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const names = Array.from(new Set(parseSheetNames(text)));
+        if (names.length === 0) throw new Error('ไม่พบรายชื่อในชีต');
+
+        state.allNames = [...names];
+        if (syncPool || state.history.length === 0) {
+          state.pool = [...names];
+          activeIndex = 0;
+        }
+        saveState();
+        renderAll();
+        if (statusEl) statusEl.textContent = `✅ โหลดรายชื่อสำเร็จ ${names.length} คน`;
+        return names;
+      } catch (err) {
+        console.warn('Google Sheets fetch failed:', err);
+        if (statusEl) statusEl.textContent = `❌ โหลดไม่สำเร็จ (${err.message}) — ใช้รายชื่อที่มีอยู่แทน`;
+        setStatus('⚠️', 'ดึง Google Sheets ไม่สำเร็จ ใช้รายชื่อที่มีอยู่แทนค่ะ');
+        return state.allNames;
+      }
+    }
+
+    async function pickRandomFirstFromSheet() {
+      const btn = document.getElementById('randomFirstPickerBtn');
+      btn.disabled = true;
+      setStatus('🎲', 'กำลังดึงรายชื่อจาก Google Sheets เพื่อสุ่มผู้จับคนแรก...');
+
+      const names = await loadNamesFromGoogleSheet({ syncPool: state.history.length === 0 });
+      const candidates = state.pool.length > 0 ? state.pool : names;
+
+      if (!candidates || candidates.length === 0) {
+        setStatus('⚠️', 'ไม่มีรายชื่อให้สุ่มผู้จับคนแรกค่ะ');
+        btn.disabled = false;
+        return;
+      }
+
+      const pickerSelect = document.getElementById('pickerSelect');
+      let step = 0;
+      const totalSteps = 12;
+      const interval = setInterval(() => {
+        const temp = candidates[Math.floor(Math.random() * candidates.length)];
+        pickerSelect.value = temp;
+        AudioEngine.playClickTick();
+        step++;
+        if (step >= totalSteps) {
+          clearInterval(interval);
+          const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+          pickerSelect.value = chosen;
+          setStatus('🎯', `สุ่มผู้จับคนแรกได้ "${chosen}"! กด ENTER หรือกดปุ่มค้างไว้เพื่อสุ่มของขวัญเลยค่ะ`);
+          btn.disabled = false;
+        }
+      }, 65);
+    }
+
+    document.getElementById('undoLastBtn').addEventListener('click', () => {
+      if (state.history.length === 0) return;
+      const last = state.history.shift();
+      state.pool.unshift(last.giftOwner);
+      state.lastDraw = null;
+      if (last.picker) {
+        document.getElementById('pickerSelect').value = last.picker;
+      }
+      document.getElementById('revealFlipCard').classList.remove('is-flipped');
+      saveState();
+      renderAll();
+      showModalMessage(`Undo "${last.giftOwner}" กลับเข้ากองแล้วค่ะ`);
+    });
+
+    document.getElementById('resetRoundBtn').addEventListener('click', () => {
+      state.pool = [...state.allNames];
+      state.history = [];
+      state.lastDraw = null;
+      activeIndex = 0;
+      document.getElementById('revealFlipCard').classList.remove('is-flipped');
+      saveState();
+      renderAll();
+      showModalMessage('รีเซตรอบการจับฉลากเรียบร้อยแล้วค่ะ');
+    });
+
+    window.addEventListener('resize', () => {
+      renderDecorations();
+      FireworkSystem.resize();
+    });
+
+    // --- Boot ---
+    loadState();
+    AudioEngine.setupDefaultBgm();
+    renderDecorations();
+    renderAll();
+  </script>
+</body>
+</html>
